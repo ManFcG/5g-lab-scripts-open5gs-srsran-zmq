@@ -1,4 +1,4 @@
-# 5G Lab Scripts: Open5GS & srsRAN with ZeroMQ
+# 5G Lab Deploy Scripts: Open5GS 5GC & srsRAN with ZeroMQ
 
 [![Open5GS](https://img.shields.io/badge/Open5GS-v2.7.6-blue)](https://open5gs.org/)
 [![srsRAN Project](https://img.shields.io/badge/srsRAN_Project-release__25__04-green)](https://www.srsran.com/)

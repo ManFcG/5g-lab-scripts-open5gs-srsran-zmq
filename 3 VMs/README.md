@@ -1,4 +1,4 @@
-# 5G Lab Deploy Scripts: Open5GS 5GC & srsRAN with ZeroMQ
+# 3 VMs 5G Lab Deploy Scripts: Open5GS 5GC & srsRAN with ZeroMQ
 
 Automated deployment scripts for Open5GS 5GC and srsRAN using a ZeroMQ-based simulation environment with Internet access.
 
