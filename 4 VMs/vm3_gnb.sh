@@ -145,10 +145,6 @@ cat > $HOME/start_gnb.sh << STARTUP
 CONFIG_DIR="\$HOME/gnb_config"
 
 echo "Starting gNodeB..."
-echo "AMF Address: ${VM1_IP}:${AMF_NGAP_PORT}"
-echo "gNB Bind Address: ${VM3_IP}"
-echo "ZeroMQ TX: tcp://${VM3_IP}:${ZMQ_GNB_TX_PORT}"
-echo "ZeroMQ RX: tcp://${VM4_IP}:${ZMQ_UE_TX_PORT}"
 echo ""
 
 sudo gnb -c \$CONFIG_DIR/gnb_zmq.yaml

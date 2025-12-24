@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# VM4: srsUE Setup Script
+# VM3: srsUE Setup Script
 #
 # This script:
 # - Installs srsRAN 4G (UE component)
@@ -34,8 +34,8 @@ log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 
 log_info "Starting srsUE installation..."
 log_info "Using configuration:"
-log_info "  UE IP: $VM4_IP"
-log_info "  gNB IP: $VM3_IP"
+log_info "  UE IP: $VM3_IP"
+log_info "  gNB IP: $VM2_IP"
 log_info "  IMSI: $IMSI"
 
 # ============================================
@@ -96,8 +96,8 @@ fi
 log_info "Patching UE configuration..."
 
 # Patch ZeroMQ device_args
-sed -i "s|tx_port=tcp://127.0.0.1:2001|tx_port=tcp://${VM4_IP}:${ZMQ_UE_TX_PORT}|" $CONFIG_DIR/ue_zmq.conf
-sed -i "s|rx_port=tcp://127.0.0.1:2000|rx_port=tcp://${VM3_IP}:${ZMQ_GNB_TX_PORT}|" $CONFIG_DIR/ue_zmq.conf
+sed -i "s|tx_port=tcp://127.0.0.1:2001|tx_port=tcp://${VM3_IP}:${ZMQ_UE_TX_PORT}|" $CONFIG_DIR/ue_zmq.conf
+sed -i "s|rx_port=tcp://127.0.0.1:2000|rx_port=tcp://${VM2_IP}:${ZMQ_GNB_TX_PORT}|" $CONFIG_DIR/ue_zmq.conf
 
 # Patch USIM credentials
 sed -i "s/^opc.*/opc  = ${OPC}/" $CONFIG_DIR/ue_zmq.conf
@@ -126,10 +126,6 @@ cat > $HOME/start_ue.sh << STARTUP
 CONFIG_DIR="\$HOME/ue_config"
 
 echo "Starting srsUE..."
-echo "IMSI: ${IMSI}"
-echo "APN/DNN: ${DNN}"
-echo "ZeroMQ TX: tcp://${VM4_IP}:${ZMQ_UE_TX_PORT}"
-echo "ZeroMQ RX: tcp://${VM3_IP}:${ZMQ_GNB_TX_PORT}"
 echo ""
 
 sudo srsue \$CONFIG_DIR/ue_zmq.conf
@@ -173,8 +169,8 @@ echo "  OPc: ${OPC}"
 echo "  DNN: ${DNN}"
 echo ""
 echo "ZeroMQ:"
-echo "  TX: tcp://${VM4_IP}:${ZMQ_UE_TX_PORT}"
-echo "  RX: tcp://${VM3_IP}:${ZMQ_GNB_TX_PORT}"
+echo "  TX: tcp://${VM3_IP}:${ZMQ_UE_TX_PORT}"
+echo "  RX: tcp://${VM2_IP}:${ZMQ_GNB_TX_PORT}"
 echo ""
 echo "TUN Interface: ${TUN_IF_UE}"
 echo ""

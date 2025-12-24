@@ -1,193 +1,136 @@
-# 5G Lab Deploy Scripts: Open5GS 5GC & srsRAN with ZeroMQ
+# 5G Lab Scripts: Open5GS & srsRAN with ZeroMQ
 
-Automated deployment scripts for Open5GS 5GC and srsRAN using a ZeroMQ-based simulation environment with Internet access.
+[![Open5GS](https://img.shields.io/badge/Open5GS-v2.7.6-blue)](https://open5gs.org/)
+[![srsRAN Project](https://img.shields.io/badge/srsRAN_Project-release__25__04-green)](https://www.srsran.com/)
+[![srsRAN 4G](https://img.shields.io/badge/srsRAN_4G-latest-orange)](https://github.com/srsran/srsRAN_4G)
 
-## Tested Environment
+Automated deployment scripts for setting up a complete 5G network lab using **Open5GS** (5G Core) and **srsRAN** (gNodeB + UE) with **ZeroMQ**-based RF simulation.
 
-Tested on Proxmox VE with CPU type set to `host`.
+## Architecture Options
 
-| Script | Role | Tested OS | Resources |
-|:-------|:-----|:----------|:----------------------|
-| `vm1_5gc_cplane.sh` | 5GC C-Plane | Ubuntu 24.04 | 1 vCPU / 2 GB RAM / 20 GB HDD |
-| `vm2_5gc_uplane.sh` | 5GC U-Plane | Ubuntu 24.04 | 1 vCPU / 1 GB RAM / 20 GB HDD |
-| `vm3_gnb.sh` | gNodeB (RAN) | Ubuntu 24.04 | 4 vCPUs / 4 GB RAM / 10 GB HDD |
-| `vm4_ue.sh` | UE | Ubuntu 22.04 | 1 vCPU / 2 GB RAM / 10 GB HDD |
+This repository provides two deployment configurations:
 
-> **Note:** VM4 (UE) uses Ubuntu 22.04 due to [srsRAN 4G compiling issues](https://github.com/srsran/srsRAN_4G/issues/1339)
+| Configuration | Description |
+|:--------------|:------------|
+| [**3 VMs**](3%20VMs/) | All-in-one 5GC (C-Plane + U-Plane combined) |
+| [**4 VMs**](4%20VMs/) | Separated 5GC (C-Plane and U-Plane on different VMs) |
 
-## Overview
+## Quick Start
 
-| File | Purpose |
-|:-----|:--------|
-| `config.env` | **Main configuration file** - Edit this to customize your deployment |
-| `vm1_5gc_cplane.sh` | 5GC Control Plane (AMF, SMF, NRF, etc.) |
-| `vm2_5gc_uplane.sh` | 5GC User Plane (UPF) |
-| `vm3_gnb.sh` | gNodeB (RAN) |
-| `vm4_ue.sh` | srsUE (User Equipment) |
+### 1. Choose Your Configuration
 
-## Configuration
+Navigate to the appropriate folder based on your needs:
+- **3 VMs**: Simpler setup with combined 5GC
+- **4 VMs**: Distributed setup with separated control and user planes
 
-**Before deploying, edit `config.env`** to match your environment:
+### 2. Configure Your Environment
+
+Edit `config.env` in your chosen folder:
 
 ```bash
 # VM IP Addresses
-VM1_IP="172.16.0.50"      # Open5GS 5GC C-Plane
-VM2_IP="172.16.0.51"      # Open5GS 5GC U-Plane
-VM2_IP="172.16.0.60"      # srsRAN Project gNodeB (RAN)
-VM2_IP="172.16.0.61"      # srsUE (UE)
-
-# PLMN Configuration
-MCC="001"
-MNC="01"
+VM1_IP="172.16.0.50"      # 5GC (or C-Plane)
+VM2_IP="172.16.0.60"      # gNodeB (or U-Plane in 4 VMs)
+VM3_IP="172.16.0.61"      # UE (or gNodeB in 4 VMs)
 
 # Subscriber Configuration
 IMSI="001010000000000"
 KEY="465B5CE8B199B49FAA5F0A2EE238A6BC"
 OPC="E8ED289DEBA952E4283B54E88E6183CA"
-
-# ... see config.env for all options
 ```
 
-The scripts will:
-- **Patch existing config files** using `sed`
-- Download reference configs from official sources when needed
-- Apply only the necessary changes
+### 3. Deploy & Run
 
-## Quick Start
+See the detailed README in each configuration folder:
+- [3 VMs Setup Guide](3%20VMs/README.md)
+- [4 VMs Setup Guide](4%20VMs/README.md)
 
-### 1. Deploy Scripts to VMs
+## Requirements
 
-Copy the config file **AND** the appropriate script to each VM:
+### Hardware (Tested Environment)
 
-```bash
-# From your local machine copy config.env to ALL VMs
-scp config.env vm1_5gc_cplane.sh user@172.16.0.50:~/
-scp config.env vm2_5gc_uplane.sh user@172.16.0.51:~/
-scp config.env vm3_gnb.sh user@172.16.0.60:~/
-scp config.env vm4_ue.sh user@172.16.0.61:~/
+Tested on **Proxmox VE** with CPU type set to `host` (required for AVX instructions).
+
+| Role | OS | vCPUs | RAM | Storage |
+|:-----|:---|:------|:----|:--------|
+| 5GC / C-Plane | Ubuntu 24.04 | 1 | 2 GB | 20 GB |
+| U-Plane (4 VMs only) | Ubuntu 24.04 | 1 | 1 GB | 20 GB |
+| gNodeB | Ubuntu 24.04 | 4 | 4 GB | 10 GB |
+| UE | Ubuntu 22.04* | 1 | 2 GB | 10 GB |
+
+> **\*** UE uses Ubuntu 22.04 due to [srsRAN 4G compilation issues on newer Ubuntu](https://github.com/srsran/srsRAN_4G/issues/1339)
+
+### Network Requirements
+
+- All VMs must be able to communicate with each other
+- VM hosting UPF needs internet access for NAT
+
+## What Gets Installed
+
+| Component | Version | Description |
+|:----------|:--------|:------------|
+| **Open5GS** | v2.7.6 | 5G Core Network |
+| **srsRAN Project** | release_25_04 | 5G gNodeB (srs_gnb) |
+| **srsRAN 4G** | Latest | 5G UE (srsue) |
+| **MongoDB** | 8.0 | Database for Open5GS |
+| **Node.js** | 20.x | For Open5GS WebUI |
+
+## Repository Structure
+
 ```
-
-### 2. Run Installation Scripts
-
-Execute each script on its respective VM (can run in parallel):
-
-**VM1 (C-Plane):**
-```bash
-chmod +x vm1_5gc_cplane.sh
-sudo ./vm1_5gc_cplane.sh
-```
-
-**VM2 (U-Plane):**
-```bash
-chmod +x vm2_5gc_uplane.sh
-sudo ./vm2_5gc_uplane.sh
-```
-
-**VM3 (gNodeB):**
-```bash
-chmod +x vm3_gnb.sh
-sudo ./vm3_gnb.sh
-```
-
-**VM4 (UE):**
-```bash
-chmod +x vm4_ue.sh
-sudo ./vm4_ue.sh
-```
-
-### 3. Register Subscriber
-
-Before starting the UE, register the subscriber via WebUI.
-
-The values below come from your `config.env`:
-
-1. Access: `http://<VM1_IP>:<WEBUI_PORT>/`
-2. Login: `admin` / `1423`
-3. Add subscriber with:
-   - **IMSI:** (from `config.env`)
-   - **Key (K):** (from `config.env`)
-   - **OPc:** (from `config.env`)
-   - **DNN:** (from `config.env`)
-   - **SST:** (from `config.env`)
-   - **SD:** (from `config.env`)
-
-### 4. Start the Network (In Order)
-First start VM1, then proceed once the script has completed and the 5GC services are running.
-
-**1. Start 5GC Control Plane (VM1):**
-```bash
-~/start_5gc_cplane.sh
-```
-
-**2. Start 5GC User Plane (VM2):**
-```bash
-~/start_5gc_uplane.sh
-```
-
-**3. Start gNodeB (VM3):**
-```bash
-~/start_gnb.sh
-```
-Wait for: `N2: Connection to AMF on 172.16.0.50:38412 completed`
-
-**4. Start UE (VM4):**
-```bash
-~/start_ue.sh
-```
-Wait for: `PDU Session Establishment successful. IP: 10.45.0.x`
-
-## Generated Helper Scripts
-
-Each installation script creates helper scripts in the home directory:
-
-| VM | Start Script | Stop Script |
-|:---|:-------------|:------------|
-| VM1 | `~/start_5gc_cplane.sh` | `~/stop_5gc_cplane.sh` |
-| VM2 | `~/start_5gc_uplane.sh` | `~/stop_5gc_uplane.sh` |
-| VM3 | `~/start_gnb.sh` | `~/stop_gnb.sh` |
-| VM4 | `~/start_ue.sh` | `~/stop_ue.sh` |
-
-Background start scripts are also available: `~/start_gnb_background.sh`, `~/start_ue_background.sh`
-
-## Configuration Files Location
-
-| Component | Config Location |
-|:----------|:----------------|
-| Open5GS (C-Plane) | `~/open5gs/install/etc/open5gs/*.yaml` |
-| Open5GS (U-Plane) | `~/open5gs/install/etc/open5gs/upf.yaml` |
-| gNodeB | `~/gnb_config/gnb_zmq.yaml` |
-| UE | `~/ue_config/ue_zmq.conf` |
-
-## Testing Connectivity
-
-Once the UE is connected, test from VM4:
-
-```bash
-# Ping through the tunnel interface
-ping -I tun_srsue 8.8.8.8
-
-# Or use the assigned IP
-ping -I 10.45.0.2 8.8.8.8
+.
+├── 3 VMs/                    # 3 VMs deployment configuration
+│   ├── config.env            # Main Configuration file
+│   ├── README.md             # Detailed setup guide
+│   ├── vm1_5gc.sh            # 5GC installation script
+│   ├── vm2_gnb.sh            # gNodeB installation script
+│   └── vm3_ue.sh             # UE installation script
+│
+├── 4 VMs/                    # 4 VMs deployment configuration
+│   ├── config.env            # Main Configuration file
+│   ├── README.md             # Detailed setup guide
+│   ├── vm1_5gc_cplane.sh     # 5GC C-Plane installation script
+│   ├── vm2_5gc_uplane.sh     # 5GC U-Plane installation script
+│   ├── vm3_gnb.sh            # gNodeB installation script
+│   └── vm4_ue.sh             # UE installation script
+│
+└── README.md                 # This file
 ```
 
 ## Troubleshooting
 
-### Check Logs
-
-```bash
-# 5GC logs (VM1/VM2)
-tail -f /var/log/open5gs/*.log
-
-# gNB logs (VM3)
-tail -f /tmp/gnb.log
-
-# UE logs (VM4)
-tail -f /tmp/ue.log
-```
-
 ### Common Issues
 
-1. **UE can't connect**: Verify that the subscriber is registered in the WebUI
-2. **gNB can't reach AMF**: Check network connectivity between VM3 and VM1
-3. **No IP assigned to UE**: Verify that the UPF is running and the ogstun interface is up on VM2
-4. **AVX CPU instructions**: Ensure that AVX CPU instructions are available (Proxmox: set CPU type to `host`)
+| Issue | Solution |
+|:------|:---------|
+| **UE can't connect** | Register subscriber in WebUI first |
+| **gNB can't reach AMF** | Check network connectivity and firewall |
+| **No IP assigned** | Verify UPF is running and ogstun is up |
+
+### Useful Commands
+
+```bash
+# View logs
+tail -f /var/log/open5gs/*.log    # 5GC
+tail -f /tmp/gnb.log              # gNodeB
+tail -f /tmp/ue.log               # UE
+
+# Test connectivity (from UE)
+ping -I tun_srsue 8.8.8.8
+```
+
+## Resources
+
+- [Open5GS Documentation](https://open5gs.org/open5gs/docs/)
+- [srsRAN Project Documentation](https://docs.srsran.com/projects/project/en/latest/)
+- [srsRAN 4G Documentation](https://docs.srsran.com/projects/4g/en/latest/)
+- [ZeroMQ-based Setup Tutorial](https://docs.srsran.com/projects/project/en/latest/tutorials/source/srsUE/source/index.html#zeromq-based-setup)
+
+## License
+
+This project is open source. Feel free to use, modify, and distribute.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
