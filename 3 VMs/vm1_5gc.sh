@@ -215,8 +215,8 @@ sed -i 's/^  freeDiameter:/#  freeDiameter:/' $CONFIG_DIR/smf.yaml
 log_info "Patching nssf.yaml..."
 
 # Add SD to nsi s_nssai
-if ! grep -q "sd: $SD" $CONFIG_DIR/nssf.yaml; then
-    sed -i "/sst: 1$/a\\            sd: $SD" $CONFIG_DIR/nssf.yaml
+if ! sed -n '/^      nsi:/,/^      [a-z]/p' $CONFIG_DIR/nssf.yaml | grep -q "sd:"; then
+    sed -i '0,/^            sst: 1$/{s/^            sst: 1$/            sst: 1\n            sd: '"$SD"'/}' $CONFIG_DIR/nssf.yaml
 fi
 
 # Patch upf.yaml

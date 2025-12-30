@@ -80,14 +80,14 @@ Tested on **Proxmox VE** with CPU type set to `host` (required for AVX instructi
 ```
 .
 ├── 3 VMs/                    # 3 VMs deployment configuration
-│   ├── config.env            # Main Configuration file
+│   ├── config.env            # Main configuration file
 │   ├── README.md             # Detailed setup guide
 │   ├── vm1_5gc.sh            # 5GC installation script
 │   ├── vm2_gnb.sh            # gNodeB installation script
 │   └── vm3_ue.sh             # UE installation script
 │
 ├── 4 VMs/                    # 4 VMs deployment configuration
-│   ├── config.env            # Main Configuration file
+│   ├── config.env            # Main configuration file
 │   ├── README.md             # Detailed setup guide
 │   ├── vm1_5gc_cplane.sh     # 5GC C-Plane installation script
 │   ├── vm2_5gc_uplane.sh     # 5GC U-Plane installation script
